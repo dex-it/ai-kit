@@ -145,7 +145,7 @@ def main(argv):
 
     goal = dx.goal_file(task)
     if not os.path.isfile(goal):
-        die("finish.sh: цель %s не заведена (нет 00-goal.md)" % task, 1)
+        die(dx.no_goal("finish.sh", task), 1)
     # Пустой возврат принимает только blocked: прогон без петель и без исполнителей ненаблюдаем, а
     # complete и partial по нему записывали цели сделанный исход разделами, в которых ничего нет.
     if outcome != "blocked" and not (items(data, "trail") or data.get("loops")):

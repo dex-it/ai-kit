@@ -15,6 +15,8 @@ open_ids() { "$L" findings "$1" "$2" | python3 -c 'import json,sys; t=sys.stdin.
 
 "$F" BUG-1 feature complete <<< "$DEV" >/dev/null; rc=$?
 check "$rc" "1" "finish: цели нет -> код 1, ничего не пишет"
+msg="$("$F" BUG-1 feature complete <<< "$DEV" 2>&1)"
+check "$(grep -cF "ledger каталога $DEX_AUTO_CWD)" <<< "$msg")-$(grep -cF 'DEX_AUTO_CWD=<тот каталог> перед путём' <<< "$msg")" "1-1" "finish: цели нет -> каталог ключа и подсказка DEX_AUTO_CWD"
 g="$("$L" open BUG-1 autonomous)"; d="$(dirname "$g")"
 echo "не json" | "$F" BUG-1 feature complete >/dev/null 2>&1; check "$?" "4" "finish: невалидный JSON -> код 4"
 check "$(ls "$d" | grep -c '^01-')" "0" "finish: при коде 4 файла трека нет"

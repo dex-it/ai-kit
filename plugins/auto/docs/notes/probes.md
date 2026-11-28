@@ -2380,3 +2380,19 @@ scratchpad сессии `9187226b`, в репозиторий не входят.
 - **Вывод.** Кейс узлы не различает: общий мутируемый массив и правдоподобная правка у места сбоя контроль не сбивают. Заход на
   ложный след в коде закрыт без третьей попытки.
 
+## P122. Приставка `DEX_AUTO_CWD` и слово `complete` из worktree сессии
+
+- **Вопрос.** Пропускает ли сторож изолированной сессии вызов скрипта ledger с приставкой окружения и держится ли
+  отказ на слове `complete` (P73) на текущем CLI.
+- **Среда.** 29.11.2026, CLI 2.1.332, сессия после `EnterWorktree` `name`, `Bash` из её дерева.
+- **Процедура.** `DEX_AUTO_CWD=/home/u/probe <литеральный путь>/ledger.py root`; `DEX_AUTO_CWD=/home/u/probe-nope
+  <путь>/finish.sh PROBE-NOPE feature complete <<< '{}'`; то же без приставки.
+- **Наблюдение.**
+  1. Вызов с приставкой исполнен: `ledger.py root` напечатал ledger под ключом `-home-u-probe`.
+  2. Оба вызова `finish.sh ... complete` платформа отклонила до исполнения («runs a string through complete, which
+     can't be verified to stay inside the worktree»), с приставкой и без.
+  3. Живая сессия 19.11.2026 (CLI 2.1.327, дерево цели под `EnterWorktree`): `export DEX_AUTO_CWD=...; finish.sh TASK
+     feature complete` получил тот же отказ.
+- **Вывод.** Приставку ключа сторож не отклоняет: `partial`, `blocked`, `get` и `set` из дерева с ней находят цель.
+  `complete` из worktree сессии платформа отклоняет по-прежнему - вызов между `ExitWorktree` `keep` и обратным
+  `EnterWorktree` (`auto.md`, «Порядок запуска»).

@@ -47,6 +47,8 @@ check "$(stop S2)" "2" "owner: finish.sh другой сессии перехв�
 check "$(grep -c "владелец цели PROJ-1 не записан" "$T/err")" "1" "owner: запись без CLAUDE_CODE_SESSION_ID названа в stderr"
 "$L" dir NOPE-9 >/dev/null; CLAUDE_CODE_SESSION_ID=S1 "$L" set NOPE-9 Исход blocked 2>/dev/null
 check "$([ -e "$("$L" root)/NOPE-9/owner" ] && echo есть || echo нет)" "нет" "owner: каталог без 00-goal.md владельца не получает"
+err="$("$L" get NOPE-9 Статус 2>&1)"; rc=$?
+check "$rc-$(grep -cF "ledger каталога $DEX_AUTO_CWD)" <<< "$err")-$(grep -cF 'DEX_AUTO_CWD=<тот каталог>' <<< "$err")" "1-1-1" "get: цели нет -> код 1, каталог ключа и подсказка DEX_AUTO_CWD"
 rm -f "$(dirname "$f")/01-feature.md" "$(dirname "$f")/01-feature.findings.jsonl"; rm -rf "$("$L" root)/NOPE-9"
 CLAUDE_CODE_SESSION_ID=S3 "$L" open OWN-1 >/dev/null; check "$(cat "$("$L" root)/OWN-1/owner")" "S3" "owner: open делает сессию владельцем"
 CLAUDE_CODE_SESSION_ID=S4 "$L" close OWN-1 blocked; check "$(cat "$("$L" root)/OWN-1/owner")" "S4" "owner: close делает сессию владельцем"
@@ -56,8 +58,10 @@ err="$(printf '%s' "$SIN" | "$H/stop-guard.py" 2>&1 >/dev/null)"; rc=$?
 check "$rc" "2" "stop-guard: открытая цель -> код 2"; check "$(printf '%s' "$err" | grep -c 'цель PROJ-1 открыта')" "1" "stop-guard: причина в stderr"
 check "$(printf '%s' "$err" | grep -cF "$Q set PROJ-1 Нехватка")" "1" "stop-guard: ledger.py в причине полным путём"
 check "$(printf '%s' "$err" | grep -cF "$Q close PROJ-1 complete")" "1" "stop-guard: подсказка close несёт исход - без него ledger.py close падает"
+check "$(printf '%s' "$err" | grep -cF "DEX_AUTO_CWD='/home/u/Work my.proj' $Q close")" "1" "stop-guard: подсказка зовёт ledger.py с ключом каталога запуска"
 # Главный поток вошёл в дерево трека: cwd события - дерево, ledger ищется по каталогу запуска сессии (P35).
 check "$(printf '%s' '{"cwd":"/home/u/Work my.proj-PROJ-1","source":"startup"}' | CLAUDE_PROJECT_DIR="/home/u/Work my.proj" "$H/session-start.py" | grep -c 'открытая цель PROJ-1')" "1" "session-start: в дереве трека цель найдена по каталогу запуска"
+check "$(printf '%s' '{"cwd":"/home/u/Work my.proj-PROJ-1","source":"startup"}' | CLAUDE_PROJECT_DIR="/home/u/Work my.proj" "$H/session-start.py" | grep -cF "DEX_AUTO_CWD='/home/u/Work my.proj' $Q close PROJ-1")" "1" "session-start: из дерева трека подсказка зовёт ledger.py с ключом каталога запуска"
 check "$(printf '%s' '{"session_id":"S1","cwd":"/home/u/Work my.proj-PROJ-1","stop_hook_active":false}' | CLAUDE_PROJECT_DIR="/home/u/Work my.proj" "$H/stop-guard.py" >/dev/null 2>&1; echo $?)" "2" "stop-guard: в дереве трека открытая цель найдена по каталогу запуска"
 for _ in 1 2 3 4; do printf '%s' "$SIN" | "$H/stop-guard.py" >/dev/null 2>&1; rc=$?; done
 check "$rc" "2" "stop-guard: своего потолка нет - повторные блоки снимает платформа"; check "$(grep -c '^stop-блоков\|^Stop-потолок' "$f")" "0" "stop-guard: счётчика в 00-goal.md нет"
