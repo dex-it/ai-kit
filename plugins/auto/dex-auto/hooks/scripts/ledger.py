@@ -22,7 +22,7 @@ def die(message, code=64):
 def need_goal(task):
     path = dx.goal_file(task)
     if not os.path.isfile(path):
-        sys.exit(1)
+        die(dx.no_goal("ledger.py", task), 1)
     return path
 
 

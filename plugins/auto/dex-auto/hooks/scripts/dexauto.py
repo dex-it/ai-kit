@@ -33,9 +33,16 @@ def root():
     return os.path.join(config_dir(), "projects", slug(cwd()), "ledger")
 
 
-# Сообщение хука читают после compact и resume, когда тела /auto с путём скриптов в контексте нет.
+# Подсказку хука исполняют после compact и resume без тела /auto, в т.ч. из дерева цели.
 def ledger_cli():
-    return shlex.quote(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ledger.py"))
+    return "DEX_AUTO_CWD=%s %s" % (shlex.quote(cwd()),
+                                   shlex.quote(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ledger.py")))
+
+
+def no_goal(script, task):
+    return ("%s: цель %s не заведена (нет 00-goal.md в ledger каталога %s); если цель открыта из другого каталога "
+            "(до входа в worktree цели или cd), повтори с DEX_AUTO_CWD=<тот каталог> перед путём скрипта"
+            % (script, task, cwd()))
 
 
 def task_dir(task):
