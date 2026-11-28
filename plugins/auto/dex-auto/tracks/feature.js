@@ -617,7 +617,8 @@ const unfedArgs = unfed(A, ['task', 'cwd', 'goal'])
 if (unfedArgs.length) return outcome('blocked', 'Context', `трек вызван без входа: нет ${unfedArgs.join(', ')}`)
 const LEDGER = resuming ? ledgerList(A.open_findings, 'находки прошлого прогона кодеру не поданы') : []
 const ASK = LEDGER.filter(f => !awaitsProbe(f))
-const OPEN = ASK.length ? `\nНезакрытые находки прошлого прогона (из ledger): по каждой - запись в prior с тем же id: closed с уликой либо disputed с основанием, почему закрывать не следует:\n${ASK.map(findingLine).join('\n')}\n` : ''
+const MUST = ASK.filter(toFix), MAY = ASK.filter(f => !toFix(f))
+const OPEN = ASK.length ? `\nНезакрытые находки прошлого прогона (из ledger): по каждой - запись в prior с тем же id: closed с уликой либо disputed с основанием, почему закрывать не следует${MUST.length ? `:\n${MUST.map(findingLine).join('\n')}` : '.'}${MAY.length ? `\n${OFFERED}\n${MAY.map(findingLine).join('\n')}` : ''}\n` : ''
 let ctx = null, fix = null, fix2 = null, ver = null, ver2 = null, cmds0 = null
 // Решения копятся по попыткам: fix перезаписывается каждым кругом, и без накопления в ledger уезжает только последний.
 const decisions = []
@@ -712,7 +713,7 @@ if (A.resume && !resuming) {
   log('«продолжить» без следа прошлого прогона в ledger: трек идёт как первый, фаза правки не пропускается')
   decisions.push('«продолжить» подано без trail: прогона по этой цели в ledger нет, возобновление не применено - трек отработал как первый')
 }
-// Возобновление начинается с верификации: зелёное дерево с коммитами трека не переделывается, прежние находки несёт ревью (T7a, P115).
+// Возобновление начинается с верификации: зелёное дерево с коммитами трека не переделывается (T7a, P115).
 if (resuming) {
   ver = await verifyOnce('возобновление')
   trail.push({ step: 'resume', doer: 'general-purpose', passed: passed(ver) })
@@ -720,7 +721,8 @@ if (resuming) {
 }
 // Без коммитов трека прошлый прогон встал до правки: зелёные базовые тесты работу не подтверждают.
 const ahead = !!(ver && ver.ahead)
-let pending = (!ahead && (ASK.length > 0 || resuming)) || !!priorMissing
+// Ревью до правки находки ledger судило бы код, который правка сменит (T8).
+let pending = (!ahead && (ASK.length > 0 || resuming)) || !!priorMissing || LEDGER.some(toFix)
 // Устройство по цене судит opus до кода: кодер на sonnet ради скорости, и его выбор структуры до ревью никто не судил (P114).
 // С коммитами трека решение уже в коде: повторный проектировщик перестраивал бы сделанное (P115).
 let design = null

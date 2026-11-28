@@ -321,8 +321,8 @@ const REVIEW = { type: 'object', properties: {
   axes: AXES,
   roots: ROOTS,
   'review-verdict': VERDICT,
-  prior: { type: 'array', items: PRIOR, description: 'по каждой находке перечня ledger - запись с её id, статус с доказательством; перечня нет - пусто' },
-  threads: { type: 'array', items: THREAD, description: LOCAL ? 'local: тредов MR нет - всегда пусто' : 'ре-ревью дельты: прежние находки тредов MR, которых нет в перечне ledger, - статус с доказательством; иначе пусто' },
+  prior: { type: 'array', items: PRIOR, description: 'по каждой находке перечня ledger - запись с её id, статус и место кода, на котором он стоит; перечня нет - пусто' },
+  threads: { type: 'array', items: THREAD, description: LOCAL ? 'local: тредов MR нет - всегда пусто' : 'ре-ревью дельты: прежние находки тредов MR, которых нет в перечне ledger, - статус и место кода, на котором он стоит; иначе пусто' },
   questions: { type: 'array', items: { type: 'string' }, description: 'вопросы автору по намерению' },
   missing: { type: 'string' },
 }, required: ['status', 'findings', 'fact-check', 'conventions-read', 'axes', 'roots', 'review-verdict', 'prior', 'threads', 'questions', 'missing'] }
@@ -358,9 +358,10 @@ const TREE_PREP = !ctx.at_head ? '' : prepLack ? ' Дерево к сборке 
 phase('Review')
 // Где читать код правки, знают оба узла суждения: скептик, читающий диск не на head_sha, сбросил бы находки о правке.
 const TREE_AT = `${ctx.at_head ? `Каталог ${A.cwd} на ${ctx.head_sha}, код читай с диска` : `Каталог ${A.cwd} не на ${ctx.head_sha} (${ctx.missing || 'причина не названа'}): код правки читай ${LOCAL ? `через git show ${ctx.head_sha}` : 'через канал хостинга на этой ревизии'}`}; ревизию не переключай - нужна другая, читай её через git show.`
-const common = `${LOCAL ? `Своя ветка против ${A.base || 'ветки по умолчанию у remote'}` : `MR/PR: ${A.mr}`}, BASE_SHA ${ctx.base_sha}, HEAD_SHA ${ctx.head_sha}, файлов ${ctx.files.length}. intent: ${ctx.intent}. ${LOCAL ? '' : 'publish: false - ноль записей в MR. '}${TREE_AT}${TREE_PREP}${conventionsText(ctx)}`
-const LEDGER_TEXT = LEDGER.length ? `\nПрежние находки из ledger - по каждой запись в prior с её id, статус с доказательством; находка перечня идёт только в prior, в findings - то, чего в перечне нет:\n${LEDGER.map(priorLine).join('\n')}` : ''
-const rev = await own(DELTA ? 'ре-ревьюер дельты' : LOCAL ? 'ревьюер ветки' : 'ревьюер MR', `${HEAD}Шаг 2: ${DELTA ? `ре-ревью дельты: LAST_REVIEW_SHA ${A.last_review_sha}, статус прежних находок, новые находки только в дельте` : `первичное ревью правки ${ctx.base_sha}..${ctx.head_sha}`}. ${common}${DELTA && !LOCAL ? ' Прежняя находка из тредов MR, которой нет в перечне ledger, - в threads, не в prior.' : ''}${hunkList(ctx.hunks)}${LEDGER_TEXT}`,
+const common = `${LOCAL ? `Своя ветка против ${A.base || 'ветки по умолчанию у remote'}` : `MR/PR: ${A.mr}`}, BASE_SHA ${ctx.base_sha}, HEAD_SHA ${ctx.head_sha}, файлов ${ctx.files.length}.${DELTA ? ` Объём ревизии - дельта ${A.last_review_sha}..${ctx.head_sha}: новые находки - в ней, вне её - только сломанное правкой дельты; решения правки и покрытие - по дельте.` : ''} intent: ${ctx.intent}. ${LOCAL ? '' : 'publish: false - ноль записей в MR. '}${TREE_AT}${TREE_PREP}${conventionsText(ctx)}`
+const PRIOR_ASK = LEDGER.length || (DELTA && !LOCAL) ? ' Статус прежней находки - место кода, на котором он стоит (хунк, закрывший её, либо место, где она осталась); тесты и мутации ради статуса не гоняй - его доказывает скептик.' : ''
+const LEDGER_TEXT = LEDGER.length ? `\nПрежние находки из ledger - по каждой запись в prior с её id; находка перечня идёт только в prior, в findings - то, чего в перечне нет:\n${LEDGER.map(priorLine).join('\n')}` : ''
+const rev = await own(DELTA ? 'ре-ревьюер дельты' : LOCAL ? 'ревьюер ветки' : 'ревьюер MR', `${HEAD}Шаг 2: ${DELTA ? `ре-ревью дельты: LAST_REVIEW_SHA ${A.last_review_sha}, статус прежних находок` : `первичное ревью правки ${ctx.base_sha}..${ctx.head_sha}`}. ${common}${DELTA && !LOCAL ? ' Прежняя находка из тредов MR, которой нет в перечне ledger, - в threads, не в prior.' : ''}${PRIOR_ASK}${hunkList(ctx.hunks)}${LEDGER_TEXT}`,
   { label: DELTA ? 'review:delta' : 'review:first', phase: 'Review', schema: REVIEW }, NODE.reviewer)
 loops.review = 1
 trail.push({ step: 2, doer: NODE.reviewer.agentType, status: rev ? rev.status : 'null', findings: rev ? rev.findings.length : -1 })
