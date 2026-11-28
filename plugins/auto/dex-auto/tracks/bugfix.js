@@ -638,7 +638,8 @@ const unfedArgs = unfed(A, ['task', 'cwd', 'symptom'])
 if (unfedArgs.length) return outcome('blocked', 'Context', `трек вызван без входа: нет ${unfedArgs.join(', ')}`)
 const LEDGER = resuming ? ledgerList(A.open_findings, 'находки прошлого прогона кодеру не поданы') : []
 const ASK = LEDGER.filter(f => !awaitsProbe(f))
-const OPEN = ASK.length ? `\nНезакрытые находки прошлого прогона (из ledger): по каждой - запись в prior с тем же id: closed с уликой либо disputed с основанием, почему закрывать не следует:\n${ASK.map(findingLine).join('\n')}\n` : ''
+const MUST = ASK.filter(toFix), MAY = ASK.filter(f => !toFix(f))
+const OPEN = ASK.length ? `\nНезакрытые находки прошлого прогона (из ledger): по каждой - запись в prior с тем же id: closed с уликой либо disputed с основанием, почему закрывать не следует${MUST.length ? `:\n${MUST.map(findingLine).join('\n')}` : '.'}${MAY.length ? `\n${OFFERED}\n${MAY.map(findingLine).join('\n')}` : ''}\n` : ''
 let repro = null, fix = null, fix2 = null, ver = null, ver2 = null, cmds0 = null
 const disputes = []
 // Решения копятся по попыткам: fix перезаписывается каждым кругом, и без накопления в ledger уезжает только последний.
@@ -775,7 +776,7 @@ if (A.resume && !resuming) {
   log('«продолжить» без следа прошлого прогона в ledger: трек идёт как первый, фаза правки не пропускается')
   decisions.push('«продолжить» подано без trail: прогона по этой цели в ledger нет, возобновление не применено - трек отработал как первый')
 }
-// Возобновление начинается с верификации: зелёное дерево с коммитами трека не переделывается, прежние находки несёт ревью (P115).
+// Возобновление начинается с верификации: зелёное дерево с коммитами трека не переделывается (P115).
 // Кодер, вызываемый при любом исходе верификации, гоняет тесты сам; снимок приёмки (I4) ждёт именно её (T7a).
 const coderAnyway = resuming && !reproResumed && !repro.accepted_pending
 if (coderAnyway) trail.push({ step: 'resume', doer: 'не куплено: кодер вызывается при любом исходе', status: 'skipped' })
@@ -787,7 +788,8 @@ else if (resuming) {
 }
 // Диагноз этого прогона ещё никто не правил; без коммитов трека прошлый прогон встал до правки, и зелёные базовые тесты работу не подтверждают.
 const ahead = !!(ver && ver.ahead)
-let pending = coderAnyway || (resuming && !reproResumed) || (!ahead && (ASK.length > 0 || resuming)) || !!priorMissing
+// Ревью до правки находки ledger судило бы код, который правка сменит (Fix).
+let pending = coderAnyway || (resuming && !reproResumed) || (!ahead && (ASK.length > 0 || resuming)) || !!priorMissing || LEDGER.some(toFix)
 for (let k = 1; k <= FIX_CEILING && (!passed(ver) || pending); k++) {
   loops.fix = k; pending = false
   // red-run прошлой попытки - установленный факт: без него следующая попытка показывает тот же тест красным заново, проедая потолок.
