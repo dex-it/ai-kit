@@ -207,7 +207,7 @@ let chk = null
 let chkErr = 'сверщик не вернул выход'
 try {
   chk = await agent([INPUT,
-    'Предмет - раздел «Предмет входа», мест правки нет: предмет ищешь в коде и конфигурации репозитория. Трейлер коммитов составителя - `Dex-Auto-Onboard: yes`.' + (scaffold ? ` Коммит скелета ${scaffold} с трейлером \`Dex-Auto-Onboard: scaffold\` - не коммит составителя, его не судишь.` : ''),
+    'Предмет - раздел «Предмет входа», мест правки нет: предмет ищешь в коде и конфигурации репозитория. Трейлер коммитов составителя - `Dex-Auto-Onboard: yes`; `Dex-Auto-Onboard: scaffold` и `flow` - не его, их не судишь.' + (scaffold ? ` Коммит скелета этого вызова - ${scaffold}.` : ''),
     `Единицы дельты корпуса:\n${UNITS}\ncovered:\n${COVERED}\nunrecorded:\n${SKIPPED}\nКоммит составителя: ${on.commit || 'не назван'}.`].join('\n'),
   { label: 'check', phase: 'Check', schema: CHECK, ...NODE['corpus-checker'] })
 } catch (e) {
