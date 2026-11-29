@@ -4717,7 +4717,7 @@ const SCENARIOS = [
         ['скелетник: запись без замены, без model', agentTools('scaffolder') === 'Bash,Edit,Glob,Grep,Read,Skill,Write' && !/^(model|effort):/m.test(frontmatter('scaffolder'))],
         ['скелетник: baseline по норме, стек по реестру, smoke-тест, лок, свой трейлер, без бизнес-кода и слоёв', ['`dex-skill-project-baseline:project-baseline`', '`dex-skill-stack-registry:stack-registry`', 'smoke-тест', 'лок-файл', 'трейлером `Dex-Auto-Onboard: scaffold`', 'Бизнес-код, архитектурный стиль и разбиение на слои'].every(t => agentBody('scaffolder').includes(t))],
         ['составитель: карта - только невидимое из имени и манифеста, запреты - только отслеживаемые git', ['корень корпуса - всегда', 'когда назначение не видно из\n     имени и манифеста', '`guards` - путь, который `git ls-files -- <путь>` находит'].every(t => agentBody('onboarder').includes(t))],
-        ['составитель: карта, правила - документы-нормы, запреты по улике; правил из кода не выводит', ['`map`', '`rules`', '`guards`', 'Правило из кода не выводишь'].every(t => agentBody('onboarder').includes(t))],
+        ['составитель: карта, правила - документы-нормы, AGENTS.md корня тоже, запреты по улике; правил из кода не выводит', ['`map`', '`rules`', '`guards`', 'Правило из кода не выводишь', '`CLAUDE.md` и `AGENTS.md` корня и вложенных каталогов', 'текст вне блока\n     `dex-auto: flow`'].every(t => agentBody('onboarder').includes(t))],
         ['предмет входа - блок в обоих файлах', ['onboarder', 'corpus-checker'].every(n => agentBody(n).includes('<!-- >>> shared: onboard-subject -->'))],
         ['составитель: запись без замены продукта', agentTools('onboarder') === 'Bash,Edit,Glob,Grep,Read,Skill,Write' && !/^(model|effort):/m.test(frontmatter('onboarder'))],
         ['составитель: трейлер, review, существующее - covered либо conflicts, реконструкция по норме', ['трейлером `Dex-Auto-Onboard: yes`', 'статус `review`', 'описывает предмет - запись `covered`', 'запись `conflicts`', '`dex-skill-legacy-reconstruction:legacy-reconstruction`', 'одна строка `расхождений нет`'].every(t => agentBody('onboarder').includes(t))],
@@ -4733,13 +4733,14 @@ const SCENARIOS = [
       return [
         ['чистое дерево до записи', cmd.includes('`git status --porcelain` непуст - остановка') && cmd.includes('до любой записи')],
         ['трек по имени', cmd.includes('`dex-auto:dex-auto-onboard`')],
-        ['interactive: воля постановщика вопросом до трека', cmd.includes('режим `interactive` - до трека `AskUserQuestion`')],
+        ['interactive: воля постановщика вопросом до трека', cmd.includes('Режим `interactive` - до трека `AskUserQuestion`')],
         ['блок между маркерами из шаблона, вне маркеров не трогается', ['`<!-- >>> dex-auto: flow -->`', '`<!-- <<< dex-auto: flow -->`', '`${CLAUDE_PLUGIN_ROOT}/templates/flow.md`', 'Текст вне маркеров не трогаешь'].every(t => cmd.includes(t))],
         ['пустота - факт дерева, стек только из описания, не назван - скелета нет, interactive - только с AskUserQuestion', ['`git ls-files` не несёт файлов, кроме README, LICENSE', 'не назван - скелета нет', 'режим `interactive` при любом флаге, если доступен `AskUserQuestion`'].every(t => cmd.includes(t)) && !['стек не задан', 'stack-registry'].some(t => cmd.includes(t))],
         ['пустой проект: свода правил нет, сбор свода не предлагается', cmd.includes('у непустого проекта дальше «; свод из истории ревью MR собирает') && cmd.includes('у пустого проекта оси нет')],
         ['пустой проект - interactive при любом флаге, пустой каталог вне репозитория - git init', cmd.includes('режим `interactive` при любом флаге') && cmd.includes('каталог вне репозитория без файлов - `git init` в нём')],
         ['стек - язык либо рантайм, фреймворком тоже; то же у скелетника', cmd.includes('язык либо рантайм, названный в описании прямо либо фреймворком') && readFileSync(join(TRACKS, '..', 'agents', 'scaffolder.md'), 'utf8').includes('не задаёт язык либо рантайм ни прямо, ни фреймворком')],
-        ['незелёный скелет откатывается до прочих шагов', cmd.includes('Возврат несёт `unverified` - `git revert` этого коммита до прочих\nшагов')],
+        ['незелёный скелет и коммит с файлом вне корпуса откатываются до прочих шагов', cmd.includes('До прочих шагов: `unverified` непуст - `git revert` этого коммита; `foreign` непуст и\nкаждый его путь в `commit` - `git revert` `commit`, иначе отката нет')],
+        ['пустой проект без стека в описании: стек - вопросом в interactive, с вариантом без скелета', cmd.includes('проект пуст, а описание стека не называет, - стек, с вариантом\n«без скелета»')],
         ['трек получает стек только пустым и каталог скриптов', cmd.includes('`{cwd, brief, stack, scripts}`') && cmd.includes('`stack` - пустому проекту со стеком') && cmd.includes('`${CLAUDE_PLUGIN_ROOT}/hooks/scripts`')],
         ['карта, правила, запреты; нет правил - сбор свода предложен; путь сверен с деревом', ['`## Карта`', '`## Правила`', '`## Запреты`', '`/dex-rulebook-miner:rulebook`', 'чей путь не найден `git ls-files` (у каталога `git ls-files -- <каталог>` пуст)'].every(t => cmd.includes(t))],
         ['готовность по осям, секреты и размер CLAUDE.md, в непустом ничего не заводится', ['**Готовность.**', '`есть` либо `нет` с тем, что\nсделать', 'по перечню сам ничего не меняешь', '`.env`', 'не длиннее 200 строк'].every(t => cmd.includes(t))],
@@ -4747,12 +4748,12 @@ const SCENARIOS = [
         ['после остановки либо отката - git status --porcelain и что удалить', cmd.includes('`git status --porcelain` и назови оператору файлы, которые удалить') && readFileSync(join(TRACKS, '..', 'agents', 'scaffolder.md'), 'utf8').includes('оставленные неотслеженные файлы')],
         ['гейты по норме, не заводятся', cmd.includes('`dex-skill-project-baseline:project-baseline`') && cmd.includes('Отсутствующий гейт не заводишь')],
         ['коммит CLAUDE.md своим трейлером', cmd.includes('`Dex-Auto-Onboard: flow`')],
-        ['приёмка: отклонить - revert коммитов вызова, скелета тоже', cmd.includes('принять | отклонить') && cmd.includes('у вызова есть неоткаченный коммит - трека, скелета либо `CLAUDE.md`') && cmd.includes('`git revert` каждого коммита этого\nвызова от нового к старому')],
+        ['приёмка: отклонить - revert коммитов вызова, скелета тоже', cmd.includes('принять | отклонить') && cmd.includes('у вызова есть неоткаченный коммит - трека, скелета либо `CLAUDE.md`') && cmd.includes('`git revert` каждого неоткаченного коммита этого\nвызова, кроме коммитов отката, от нового к старому')],
         ['правил из кода не выводит, свода не собирает', cmd.includes('правил проекта из кода не\nвыводишь и свода не собираешь')],
-        ['шаблон: только невыводимое - корпус по раскладке и worktree на параллельную цель, команды цикла несут их описания', ['`.docs_layout`', 'Цель параллельно другой - свой worktree'].every(t => flow.includes(t)) && !['`/dex-auto:goal', '`/dex-auto:auto', '`продолжить`'].some(t => flow.includes(t))],
-        ['спека: пустой проект - стек только из описания, свод предлагается только непустому', ['стек - только из описания, не назван - скелета нет', 'непустому проекту команда предлагает собрать', 'у непустого проекта и о\n  его сборке'].every(t => readFileSync(join(TRACKS, '..', '..', 'docs', 'tracks', 'onboard.md'), 'utf8').includes(t))],
+        ['шаблон: только невыводимое - документация проекта без частной раскладки и worktree на параллельную цель, команды цикла несут их описания', ['документацию проекта', 'Цель параллельно другой - свой worktree'].every(t => flow.includes(t)) && !flow.includes('.docs_layout') && ['Цель параллельно другой - свой worktree'].every(t => flow.includes(t)) && !['`/dex-auto:goal', '`/dex-auto:auto', '`продолжить`'].some(t => flow.includes(t))],
+        ['спека: пустой проект - стек только из описания, свод предлагается только непустому', ['стек - только из описания, в `interactive` без стека в нём - вопросом оператору; не назван - скелета нет', 'непустому проекту команда предлагает собрать', 'у непустого проекта и о\n  его сборке'].every(t => readFileSync(join(TRACKS, '..', '..', 'docs', 'tracks', 'onboard.md'), 'utf8').includes(t))],
         ['шаблон: без шагов внутри треков', !['проектирование', 'воспроизведение', 'саморевью'].some(t => flow.includes(t))],
-        ['шаблон: тезис Требования -> Разработка -> Фиксация истины, шаг - трек', ['**Требования -> Разработка -> Фиксация истины**', 'каждый шаг - трек dex-auto'].every(t => flow.includes(t))],
+        ['шаблон: шаги разработки и сдачи по порядку, у каждого признак сдачи, инструмент - любой', ['**Разработка**', '**Сдача**', '1. Требования', '4. Тесты и приёмка', '5. Фиксация истины', '6. Сдача кода', 'Сдан:', 'шаг не начат, пока не сдан предыдущий', 'Инструмент шага - любой доступный'].every(t => flow.includes(t)) && !flow.includes('трек dex-auto')],
       ]
     } },
   { name: 'O16 пустой проект: скелетник, верификатор по verify.py, составитель со стеком и коммитом скелета, сверщик без суда скелета; complete (T3, T6, T7, T11, T16)', track: 'onboard', args: scaffoldArgs,
@@ -4766,7 +4767,7 @@ const SCENARIOS = [
         ['вход скелетника: каталог, описание, стек, без push', ['Рабочий каталог - /repo.', 'Описание продукта от оператора:\nCRM для отдела продаж', 'Проект пуст. Стек оператора - ts.', 'Push не делать'].every(t => promptOf(calls, 'scaffold').includes(t))],
         ['верификатор: общий узел haiku low, команды скелетника', v.agentType === undefined && v.model === 'haiku' && v.effort === 'low' && spec.build === 'npx tsc --noEmit' && spec.test === scaffolded.report_cmd && spec.known.length === 0],
         ['составитель знает стек оператора и коммит скелета', ['скелет на стеке оператора ts - коммит 5ca1f01', '`Dex-Auto-Onboard: scaffold`', 'выбор стека - слово оператора', 'Не заложено в скелет:\nнет'].every(t => promptOf(calls, 'onboard').includes(t))],
-        ['сверщик: коммит скелета вне суда', promptOf(calls, 'check').includes('Коммит скелета 5ca1f01 с трейлером `Dex-Auto-Onboard: scaffold` - не коммит составителя, его не судишь.')],
+        ['сверщик: коммит скелета вне суда', promptOf(calls, 'check').includes('Коммит скелета этого вызова - 5ca1f01.') && promptOf(calls, 'check').includes('`Dex-Auto-Onboard: scaffold` и `flow` - не его, их не судишь.')],
         ['complete, коммит скелета и решения скелетника в выходе', result.status === 'complete' && result.where === '' && result.scaffold === '5ca1f01' && result.unverified === '' && result.commit === 'b0a7d01' && result.decisions[0] === 'скелетник: скиллы: project-baseline, stack-registry'],
       ]
     } },
@@ -4825,6 +4826,8 @@ const SCENARIOS = [
         ['при blocked составителя - тоже', blk.status === 'blocked' && blk.guards[0].path === 'vendor/'],
       ]
     } },
+  { name: 'O25 сверщик: коммиты с трейлером scaffold и flow прошлых вызовов - не коммиты составителя (T11)', track: 'onboard', args: onboardArgs, responses: { onboard: onboarded, check: onChecked },
+    expect: ({ calls }) => [['трейлеры скелета и CLAUDE.md вне суда и без скелета в вызове', promptOf(calls, 'check').includes('`Dex-Auto-Onboard: scaffold` и `flow` - не его, их не судишь.') && !promptOf(calls, 'check').includes('Коммит скелета')]] },
 ]
 
 // Скептик зовётся только при P0/P1 в находках ревью либо в перечне (T12c, T16c): сценарию о самой сверке скептика
