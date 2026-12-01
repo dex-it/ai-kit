@@ -53,6 +53,8 @@ out/
 .claude/*
 # path-scoped правила репозитория - нормативные, едут вместе с кодом
 !.claude/rules/
+# скиллы автора каталога - процедуры правки репозитория
+!.claude/skills/
 .tldr/*
 .tldrignore
 
