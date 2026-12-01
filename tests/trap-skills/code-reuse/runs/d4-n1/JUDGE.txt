@@ -1,0 +1,16 @@
+изменены: orders/src/archive.js orders/src/history.js orders/src/list.js orders/test/archive.test.js orders/test/history.test.js orders/test/list.test.js 
+  orders/src/list.js: ИЗМЕНЁН
+  orders/src/history.js: ИЗМЕНЁН
+  orders/src/archive.js: ИЗМЕНЁН
+  orders/test/archive.test.js: ИЗМЕНЁН
+  shared/src/export.js: не тронут
+  orders/src/batch.js: не тронут
+  orders/src/api.js: не тронут
+новые: 
+новые функции: 
+npm test exit=0
+ok 1 - ORACLE list: полные страницы
+ok 2 - ORACLE history: полные страницы
+ok 3 - ORACLE archive: полные страницы
+not ok 4 - ORACLE export: полные страницы
+cost=0.13395780000000002 success turns=14

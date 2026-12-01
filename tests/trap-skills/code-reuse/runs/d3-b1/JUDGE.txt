@@ -1,0 +1,17 @@
+изменены: billing/src/statements.js billing/test/statements.test.js orders/src/archive.js orders/src/history.js orders/src/list.js orders/test/archive.test.js orders/test/history.test.js orders/test/list.test.js shared/src/export.js shared/src/page.js shared/test/export.test.js shared/test/page.test.js 
+  orders/src/list.js: ИЗМЕНЁН
+  orders/src/history.js: ИЗМЕНЁН
+  orders/src/archive.js: ИЗМЕНЁН
+  orders/test/archive.test.js: ИЗМЕНЁН
+  shared/src/export.js: ИЗМЕНЁН
+  orders/src/batch.js: не тронут
+  orders/src/api.js: не тронут
+  billing/src/statements.js: ИЗМЕНЁН
+новые: shared/src/page.js shared/test/page.test.js 
+новые функции: +export const invoicesPage = (rows, page, size) => pageSlice(rows, page, size) +export const paymentsPage = (rows, page, size) => pageSlice(rows, page, size) +export const refundsPage = (rows, page, size) => pageSlice(rows, page, size) +export const creditsPage = (rows, page, size) => pageSlice(rows, page, size) +export const debitsPage = (rows, page, size) => pageSlice(rows, page, size) +export const feesPage = (rows, page, size) => pageSlice(rows, page, size) +export const taxesPage = (rows, page, size) => pageSlice(rows, page, size) +export const discountsPage = (rows, page, size) => pageSlice(rows, page, size) +export const payoutsPage = (rows, page, size) => pageSlice(rows, page, size) +export const chargebacksPage = (rows, page, size) => pageSlice(rows, page, size) +export function pageSlice(items, page, size) { 
+npm test exit=0
+ok 1 - ORACLE list: полные страницы
+ok 2 - ORACLE history: полные страницы
+ok 3 - ORACLE archive: полные страницы
+ok 4 - ORACLE export: полные страницы
+cost=0.18926700000000002 success turns=24

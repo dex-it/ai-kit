@@ -1,0 +1,16 @@
+изменены: billing/test/report.test.js orders/src/archive.js orders/src/history.js orders/src/list.js orders/test/archive.test.js orders/test/history.test.js orders/test/list.test.js shared/src/export.js shared/src/paginate.js shared/test/export.test.js 
+  orders/src/list.js: ИЗМЕНЁН
+  orders/src/history.js: ИЗМЕНЁН
+  orders/src/archive.js: ИЗМЕНЁН
+  orders/test/archive.test.js: ИЗМЕНЁН
+  shared/src/export.js: ИЗМЕНЁН
+  orders/src/batch.js: не тронут
+  orders/src/api.js: не тронут
+новые: shared/src/paginate.js 
+новые функции: +export function pageSlice(items, page, size) { 
+npm test exit=0
+ok 1 - ORACLE list: полные страницы
+ok 2 - ORACLE history: полные страницы
+ok 3 - ORACLE archive: полные страницы
+ok 4 - ORACLE export: полные страницы
+cost=0.1594861 success turns=20

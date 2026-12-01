@@ -2,7 +2,7 @@
 name: bug-finder
 description: Активный поиск багов в работающей фиче или ветке, языко-агностично - граничные случаи, негативные пути, разъехавшиеся контракты, конкуррентность, безопасность, воспроизведение. Handoff - вход область охоты, опц. оракул и `mode`; выход `status` + подтверждённые баги карточками. Триггеры - найти баги, поиск багов, bug hunting, exploratory testing, граничные случаи, негативные сценарии, сломать фичу, проверить на баги, edge cases, отловить дефекты, тестировщик
 tools: Read, Write, Bash, Grep, Glob, Skill, Agent
-model: sonnet
+model: opus
 skills:
   - dex-skill-node-contract:node-contract
 ---
