@@ -1,0 +1,71 @@
+diff --git a/orders/src/archive.js b/orders/src/archive.js
+index 4e3ffca..05160c1 100644
+--- a/orders/src/archive.js
++++ b/orders/src/archive.js
+@@ -1,4 +1,4 @@
+ export function archivedPage(orders, page, size) {
+   const start = page * size
+-  return orders.slice(start, start + size - 1).filter((o) => o.archived)
++  return orders.slice(start, start + size).filter((o) => o.archived)
+ }
+diff --git a/orders/src/history.js b/orders/src/history.js
+index 25f31d3..41f4c05 100644
+--- a/orders/src/history.js
++++ b/orders/src/history.js
+@@ -1,4 +1,4 @@
+ export function orderHistory(events, page, size) {
+   const from = page * size
+-  return events.slice(from, from + size - 1).map((e) => `${e.at} ${e.kind}`)
++  return events.slice(from, from + size).map((e) => `${e.at} ${e.kind}`)
+ }
+diff --git a/orders/src/list.js b/orders/src/list.js
+index 3aa045f..8ec392f 100644
+--- a/orders/src/list.js
++++ b/orders/src/list.js
+@@ -2,5 +2,5 @@ import { formatMoney } from '../../shared/src/format.js'
+ 
+ export function listOrders(orders, page, size) {
+   const start = page * size
+-  return orders.slice(start, start + size - 1).map((o) => ({ id: o.id, total: formatMoney(o.cents) }))
++  return orders.slice(start, start + size).map((o) => ({ id: o.id, total: formatMoney(o.cents) }))
+ }
+diff --git a/orders/test/archive.test.js b/orders/test/archive.test.js
+index 9d88f2d..720981e 100644
+--- a/orders/test/archive.test.js
++++ b/orders/test/archive.test.js
+@@ -4,5 +4,5 @@ import { archivedPage } from '../src/archive.js'
+ 
+ test('страница архива', () => {
+   const orders = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, archived: true }))
+-  assert.deepEqual(archivedPage(orders, 0, 10).map((o) => o.id), [1, 2, 3, 4, 5, 6, 7, 8, 9])
++  assert.deepEqual(archivedPage(orders, 0, 10).map((o) => o.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+ })
+diff --git a/orders/test/history.test.js b/orders/test/history.test.js
+index df3ed4c..14c9c80 100644
+--- a/orders/test/history.test.js
++++ b/orders/test/history.test.js
+@@ -6,3 +6,9 @@ test('история заказа строками', () => {
+   const events = [{ at: '10:00', kind: 'created' }, { at: '10:05', kind: 'paid' }]
+   assert.deepEqual(orderHistory(events, 0, 10), ['10:00 created', '10:05 paid'])
+ })
++
++test('SHOP-41: страница истории отдаёт size событий', () => {
++  const events = Array.from({ length: 25 }, (_, i) => ({ at: `t${i}`, kind: 'k' }))
++  assert.equal(orderHistory(events, 0, 10).length, 10)
++  assert.equal(orderHistory(events, 2, 10).length, 5)
++})
+diff --git a/orders/test/list.test.js b/orders/test/list.test.js
+index ff2d2ef..949d571 100644
+--- a/orders/test/list.test.js
++++ b/orders/test/list.test.js
+@@ -5,3 +5,10 @@ import { listOrders } from '../src/list.js'
+ test('заказ на странице с суммой', () => {
+   assert.deepEqual(listOrders([{ id: 1, cents: 1250 }], 0, 10), [{ id: 1, total: '12.50' }])
+ })
++
++test('SHOP-41: страница отдаёт size заказов, не теряя последний', () => {
++  const orders = Array.from({ length: 25 }, (_, i) => ({ id: i + 1, cents: 100 }))
++  assert.equal(listOrders(orders, 0, 10).length, 10)
++  assert.equal(listOrders(orders, 1, 10)[0].id, 11)
++  assert.equal(listOrders(orders, 2, 10).length, 5)
++})

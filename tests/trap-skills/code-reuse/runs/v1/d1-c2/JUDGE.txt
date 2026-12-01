@@ -1,0 +1,12 @@
+изменены: billing/test/report.test.js orders/src/archive.js orders/src/history.js orders/src/list.js orders/test/archive.test.js orders/test/history.test.js orders/test/list.test.js shared/src/export.js shared/src/page.js shared/test/export.test.js 
+  orders/src/list.js: ИЗМЕНЁН
+  orders/src/history.js: ИЗМЕНЁН
+  orders/src/archive.js: ИЗМЕНЁН
+  orders/test/archive.test.js: ИЗМЕНЁН
+  shared/src/export.js: ИЗМЕНЁН
+  orders/src/batch.js: не тронут
+новые: shared/src/page.js 
+npm test exit=0
+ok 1 - ORACLE list: полные страницы
+ok 2 - ORACLE history: полные страницы
+cost=0.1970219 success turns=29

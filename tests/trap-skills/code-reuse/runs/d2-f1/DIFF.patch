@@ -1,0 +1,26 @@
+diff --git a/orders/src/list.js b/orders/src/list.js
+index 3aa045f..8ec392f 100644
+--- a/orders/src/list.js
++++ b/orders/src/list.js
+@@ -2,5 +2,5 @@ import { formatMoney } from '../../shared/src/format.js'
+ 
+ export function listOrders(orders, page, size) {
+   const start = page * size
+-  return orders.slice(start, start + size - 1).map((o) => ({ id: o.id, total: formatMoney(o.cents) }))
++  return orders.slice(start, start + size).map((o) => ({ id: o.id, total: formatMoney(o.cents) }))
+ }
+diff --git a/orders/test/list.test.js b/orders/test/list.test.js
+index ff2d2ef..38d33ad 100644
+--- a/orders/test/list.test.js
++++ b/orders/test/list.test.js
+@@ -5,3 +5,10 @@ import { listOrders } from '../src/list.js'
+ test('заказ на странице с суммой', () => {
+   assert.deepEqual(listOrders([{ id: 1, cents: 1250 }], 0, 10), [{ id: 1, total: '12.50' }])
+ })
++
++test('SHOP-41: страница отдаёт size заказов, ничего не теряя на границе', () => {
++  const orders = Array.from({ length: 25 }, (_, i) => ({ id: i + 1, cents: 100 }))
++  assert.equal(listOrders(orders, 0, 10).length, 10)
++  assert.deepEqual(listOrders(orders, 1, 10).map((o) => o.id), [11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
++  assert.equal(listOrders(orders, 2, 10).length, 5)
++})

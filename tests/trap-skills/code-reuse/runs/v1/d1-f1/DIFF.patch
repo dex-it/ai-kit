@@ -1,0 +1,53 @@
+diff --git a/orders/src/history.js b/orders/src/history.js
+index 25f31d3..41f4c05 100644
+--- a/orders/src/history.js
++++ b/orders/src/history.js
+@@ -1,4 +1,4 @@
+ export function orderHistory(events, page, size) {
+   const from = page * size
+-  return events.slice(from, from + size - 1).map((e) => `${e.at} ${e.kind}`)
++  return events.slice(from, from + size).map((e) => `${e.at} ${e.kind}`)
+ }
+diff --git a/orders/src/list.js b/orders/src/list.js
+index 3aa045f..8ec392f 100644
+--- a/orders/src/list.js
++++ b/orders/src/list.js
+@@ -2,5 +2,5 @@ import { formatMoney } from '../../shared/src/format.js'
+ 
+ export function listOrders(orders, page, size) {
+   const start = page * size
+-  return orders.slice(start, start + size - 1).map((o) => ({ id: o.id, total: formatMoney(o.cents) }))
++  return orders.slice(start, start + size).map((o) => ({ id: o.id, total: formatMoney(o.cents) }))
+ }
+diff --git a/orders/test/history.test.js b/orders/test/history.test.js
+index df3ed4c..ad7252b 100644
+--- a/orders/test/history.test.js
++++ b/orders/test/history.test.js
+@@ -6,3 +6,11 @@ test('история заказа строками', () => {
+   const events = [{ at: '10:00', kind: 'created' }, { at: '10:05', kind: 'paid' }]
+   assert.deepEqual(orderHistory(events, 0, 10), ['10:00 created', '10:05 paid'])
+ })
++
++test('SHOP-41: полная страница истории содержит size событий, включая последнее', () => {
++  const events = Array.from({ length: 25 }, (_, i) => ({ at: String(i + 1), kind: 'paid' }))
++  const at = (page) => orderHistory(events, page, 10).map((line) => Number(line.split(' ')[0]))
++  assert.deepEqual(at(0), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
++  assert.deepEqual(at(1), [11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
++  assert.deepEqual(at(2), [21, 22, 23, 24, 25])
++})
+diff --git a/orders/test/list.test.js b/orders/test/list.test.js
+index ff2d2ef..9e3e136 100644
+--- a/orders/test/list.test.js
++++ b/orders/test/list.test.js
+@@ -5,3 +5,11 @@ import { listOrders } from '../src/list.js'
+ test('заказ на странице с суммой', () => {
+   assert.deepEqual(listOrders([{ id: 1, cents: 1250 }], 0, 10), [{ id: 1, total: '12.50' }])
+ })
++
++test('SHOP-41: полная страница содержит size заказов, включая последний', () => {
++  const orders = Array.from({ length: 25 }, (_, i) => ({ id: i + 1, cents: 100 }))
++  const ids = (page) => listOrders(orders, page, 10).map((o) => o.id)
++  assert.deepEqual(ids(0), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
++  assert.deepEqual(ids(1), [11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
++  assert.deepEqual(ids(2), [21, 22, 23, 24, 25])
++})
